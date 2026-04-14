@@ -78,7 +78,6 @@ This application allows you to create users with multiple location assignments. 
    - **NEW: Multiple Locations Support**
      - You can now specify multiple locations in a single cell
      - Use delimiters: comma (,), semicolon (;), pipe (|), slash (/), or hyphen with spaces ( - )
-     - Example: `ATL JNPT, Speedy JNPT, Dadri` creates 3 separate database rows
      - Location names are case-insensitive and automatically normalized (e.g., `dadri` → `Dadri`)
    - No additional or missing columns are allowed
    - A sample template file (`sample_users_template.xlsx`) is provided in the project root
@@ -115,14 +114,6 @@ This application allows you to create users with multiple location assignments. 
 
 ### Database Configuration
 
-The application is pre-configured to connect to:
-- **Host:** mdm-prod-redshift-cluster.cfqxizigixlg.ap-south-1.redshift.amazonaws.com
-- **Port:** 5439
-- **Database:** prod_gati_warehouse
-- **User:** bireports_team
-- **Schema:** spotfire_reports_dev
-- **Table:** predictionreportuser_mst
-
 The application uses the existing table `spotfire_reports_dev.predictionreportuser_mst`.
 
 ### Table Schema
@@ -155,13 +146,13 @@ Input:
 - Name: John Doe
 - User Name: johndoe
 - UPN ID: john.doe@company.com
-- Locations: ☑️ ATL JNPT, ☑️ Speedy Mundra
+- Locations: A ,B 
 
 Result in database:
 | name     | user_name | upn_id                | location      |
 |----------|-----------|---------------------- |---------------|
-| John Doe | johndoe   | john.doe@company.com  | ATL JNPT      |
-| John Doe | johndoe   | john.doe@company.com  | Speedy Mundra |
+| John Doe | johndoe   | john.doe@company.com  | A             |
+| John Doe | johndoe   | john.doe@company.com  | B             |
 
 **Note:** Even though this creates 2 database entries, the **Active Users** count will show **1** unique user (based on unique names). When you deactivate a user, they will move to the **Inactive Users** count.
 
@@ -184,16 +175,6 @@ Result in database:
 - When you click "Deactivate", the user entry is marked as inactive (soft delete)
 - The `is_active` column is automatically added to your table if it doesn't exist
 - Inactive users are hidden from the table but still counted in the "Inactive Users" stat
-
-### Available Locations
-
-- ATL JNPT
-- ATL Mundra
-- Speedy JNPT
-- Speedy Mundra
-- Dadri
-- Kolkata
-- Chennai
 
 ## Security Notes
 
