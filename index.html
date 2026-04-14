@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediction Report User Management</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .toast {
+      animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    /* Modern Scrollbar Styling */
+    /* For Webkit browsers (Chrome, Safari, Edge) */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+      background: linear-gradient(180deg, #059669 0%, #047857 100%);
+    }
+
+    /* For Firefox */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #10b981 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app-wrapper" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);">
+   <div class="min-h-full w-full p-6 md:p-10"><!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50"></div><!-- Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center">
+      <div class="bg-[#1a1a2e] border border-white/20 rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
+        <div class="flex items-start gap-4 mb-6">
+          <div id="confirm-icon" class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center">
+            <i data-lucide="alert-circle" class="w-6 h-6"></i>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-lg font-semibold text-white mb-2">Confirm Action</h3>
+            <p id="confirm-message" class="text-gray-300 text-sm"></p>
+          </div>
+        </div>
+        <div class="flex gap-3 justify-end">
+          <button id="confirm-cancel-btn" class="py-2 px-4 bg-white/10 hover:bg-white/20 text-white font-medium rounded-lg transition-all duration-200">
+            Cancel
+          </button>
+          <button id="confirm-ok-btn" class="py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-lg transition-all duration-200">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div><!-- Header -->
+    <header class="text-center mb-3">
+     <p class="text-white text-base">Prediction Report User Management</p>
+    </header><!-- Main Content -->
+    <div class="max-w-[95vw] mx-auto h-[calc(100vh-120px)]">
+      <div class="grid grid-cols-1 lg:grid-cols-[35%_1fr] gap-4 h-full"><!-- Create User Form -->
+     <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 md:p-4 border border-white/10 h-full flex flex-col">
+      <h2 class="text-lg font-semibold text-white mb-3 flex items-center gap-2"><i data-lucide="user-plus" class="w-4 h-4 text-emerald-400"></i> Create New User</h2>
+      <form id="create-user-form" class="space-y-2 flex-1 flex flex-col">
+       <div><label for="name" class="block text-xs font-medium text-gray-300 mb-1.5">Name</label> <input type="text" id="name" name="name" required placeholder="Enter user name" class="w-full px-3 py-2 text-sm bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+       </div>
+       <div><label for="user_name" class="block text-xs font-medium text-gray-300 mb-1.5">User Name</label> <input type="text" id="user_name" name="user_name" required placeholder="Enter username" class="w-full px-3 py-2 text-sm bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+       </div>
+       <div><label for="upn_id" class="block text-xs font-medium text-gray-300 mb-1.5">UPN ID</label> <input type="text" id="upn_id" name="upn_id" required placeholder="Enter UPN ID" class="w-full px-3 py-2 text-sm bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+       </div>
+       <div>
+         <label class="block text-xs font-medium text-gray-300 mb-1.5">Locations (Select one or more)</label>
+         <div id="location-checkboxes" class="w-full px-3 py-2 bg-white/5 border border-white/20 rounded-xl space-y-1 max-h-[120px] overflow-y-auto">
+           <label class="flex items-center gap-2 text-white text-sm hover:bg-white/5 p-1.5 rounded cursor-pointer">
+             <input type="checkbox" name="locations" value="ATL JNPT" class="w-3.5 h-3.5 rounded bg-white/10 border-white/20 text-emerald-500 focus:ring-emerald-500">
+             <span>ATL JNPT</span>
+           </label>
+           <label class="flex items-center gap-2 text-white text-sm hover:bg-white/5 p-1.5 rounded cursor-pointer">
+             <input type="checkbox" name="locations" value="ATL Mundra" class="w-3.5 h-3.5 rounded bg-white/10 border-white/20 text-emerald-500 focus:ring-emerald-500">
+             <span>ATL Mundra</span>
+           </label>
+           <label class="flex items-center gap-2 text-white text-sm hover:bg-white/5 p-1.5 rounded cursor-pointer">
+             <input type="checkbox" name="locations" value="Speedy JNPT" class="w-3.5 h-3.5 rounded bg-white/10 border-white/20 text-emerald-500 focus:ring-emerald-500">
+             <span>Speedy JNPT</span>
+           </label>
+           <label class="flex items-center gap-2 text-white text-sm hover:bg-white/5 p-1.5 rounded cursor-pointer">
+             <input type="checkbox" name="locations" value="Speedy Mundra" class="w-3.5 h-3.5 rounded bg-white/10 border-white/20 text-emerald-500 focus:ring-emerald-500">
+             <span>Speedy Mundra</span>
+           </label>
+           <label class="flex items-center gap-2 text-white text-sm hover:bg-white/5 p-1.5 rounded cursor-pointer">
+             <input type="checkbox" name="locations" value="Dadri" class="w-3.5 h-3.5 rounded bg-white/10 border-white/20 text-emerald-500 focus:ring-emerald-500">
+             <span>Dadri</span>
+           </label>
+           <label class="flex items-center gap-2 text-white text-sm hover:bg-white/5 p-1.5 rounded cursor-pointer">
+             <input type="checkbox" name="locations" value="Kolkata" class="w-3.5 h-3.5 rounded bg-white/10 border-white/20 text-emerald-500 focus:ring-emerald-500">
+             <span>Kolkata</span>
+           </label>
+           <label class="flex items-center gap-2 text-white text-sm hover:bg-white/5 p-1.5 rounded cursor-pointer">
+             <input type="checkbox" name="locations" value="Chennai" class="w-3.5 h-3.5 rounded bg-white/10 border-white/20 text-emerald-500 focus:ring-emerald-500">
+             <span>Chennai</span>
+           </label>
+         </div>
+         <p class="text-xs text-gray-400 mt-1.5" id="selected-count">0 locations selected</p>
+       </div><button type="submit" id="create-btn" class="w-full py-2 px-4 text-sm bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"> <i data-lucide="plus-circle" class="w-4 h-4"></i> <span id="create-btn-text">Create User</span> </button>
+      </form>
+      
+      <!-- Divider -->
+      <div class="relative my-3">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-white/20"></div>
+        </div>
+        <div class="relative flex justify-center text-xs">
+          <span class="px-2 bg-white/10 text-gray-400">OR</span>
+        </div>
+      </div>
+      
+      <!-- Excel Upload Section -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-400"></i> 
+          Bulk Upload via Excel
+        </h3>
+        <div class="bg-white/5 rounded-xl p-3 border border-white/20">
+          <div class="mb-2">
+            <label for="excel-file" class="block text-xs font-medium text-gray-300 mb-1.5">
+              Upload Excel File
+            </label>
+            <input 
+              type="file" 
+              id="excel-file" 
+              accept=".xlsx,.xls" 
+              class="hidden"
+            />
+            <button 
+              type="button"
+              id="select-file-btn"
+              class="w-full py-2 px-3 text-sm bg-white/5 border border-white/20 rounded-xl text-gray-300 hover:bg-white/10 hover:border-white/30 transition-all flex items-center justify-center gap-2"
+            >
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span id="file-name">Choose Excel File</span>
+            </button>
+          </div>
+          
+          <div class="text-xs text-gray-400 mb-2 p-2 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+            <p class="font-medium text-amber-400 mb-1">Required Excel Columns:</p>
+            <ul class="list-disc list-inside space-y-0.5 text-[11px]">
+              <li><code class="text-emerald-300">name</code> - Full name</li>
+              <li><code class="text-emerald-300">user_name</code> - Username</li>
+              <li><code class="text-emerald-300">upn_id</code> - UPN ID</li>
+              <li><code class="text-emerald-300">location</code> - Single or multiple (comma/semicolon/pipe separated)</li>
+            </ul>
+            <p class="mt-1 text-[10px] text-amber-300">⚠️ Column names must match exactly (case-sensitive)</p>
+            <p class="mt-1 text-[10px] text-emerald-300">💡 Multiple locations: "ATL JNPT, Dadri" creates 2 rows</p>
+            <p class="mt-1 text-[10px] text-blue-300">✨ Location names are case-insensitive (auto-normalized)</p>
+          </div>
+          
+          <button 
+            type="button"
+            id="upload-excel-btn" 
+            class="w-full py-2 px-4 text-sm bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled
+          >
+            <i data-lucide="file-up" class="w-4 h-4"></i>
+            <span id="upload-btn-text">Upload Excel</span>
+          </button>
+        </div>
+      </div>
+     </div><!-- View Users Section -->
+     <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 md:p-4 border border-white/10 flex flex-col h-full overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+       <h2 class="text-lg font-semibold text-white flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-amber-400"></i> <span id="view-users-title">View Users</span></h2>
+       <div class="flex gap-2">
+        <button id="toggle-active-users-btn" class="py-1.5 px-4 text-sm bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-xl transition-all duration-200 flex items-center justify-center gap-2"> 
+         <i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Active Users 
+        </button>
+        <button id="toggle-inactive-users-btn" class="py-1.5 px-4 text-sm bg-red-500/80 hover:bg-red-600 text-white font-medium rounded-xl transition-all duration-200 flex items-center justify-center gap-2"> 
+         <i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Inactive Users 
+        </button>
+       </div>
+      </div>
+      <!-- Search Bar -->
+      <div id="search-bar-container" class="hidden mb-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+          <input 
+            type="text" 
+            id="user-search-input" 
+            placeholder="Search users by name..." 
+            class="w-full pl-10 pr-4 py-2 text-sm bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+          />
+        </div>
+      </div><!-- Users List -->
+      <div id="users-list-container" class="hidden flex-1 flex flex-col overflow-hidden">
+       <div class="overflow-x-auto overflow-y-auto flex-1 rounded-xl border border-white/10 bg-white/5 max-h-[calc(100vh-280px)]">
+        <table id="users-table" class="w-full text-left border-collapse text-base">
+         <thead class="sticky top-0 bg-[#1a1a2e] shadow-md z-20">
+          <tr class="border-b border-white/20">
+           <th class="py-2.5 px-3 text-xs font-semibold text-gray-300 uppercase tracking-wide bg-[#1a1a2e]">Name</th>
+           <th class="py-2.5 px-3 text-xs font-semibold text-gray-300 uppercase tracking-wide bg-[#1a1a2e]">Username</th>
+           <th class="py-2.5 px-3 text-xs font-semibold text-gray-300 uppercase tracking-wide bg-[#1a1a2e]">UPN ID</th>
+           <th class="py-2.5 px-3 text-xs font-semibold text-gray-300 uppercase tracking-wide bg-[#1a1a2e]">Location</th>
+           <th class="py-2.5 px-3 text-xs font-semibold text-gray-300 uppercase tracking-wide text-center bg-[#1a1a2e]">Actions</th>
+          </tr>
+         </thead>
+         <tbody id="users-list">
+          <!-- Users will be rendered here -->
+         </tbody>
+        </table>
+       </div>
+       <div id="no-users-message" class="hidden text-center py-8"><i data-lucide="user-x" class="w-12 h-12 text-gray-500 mx-auto mb-3"></i>
+        <p class="text-gray-400">No active users found</p>
+       </div>
+      </div><!-- Stats -->
+     <div class="mt-3 grid grid-cols-2 gap-2">
+      <div class="bg-white/5 rounded-xl p-2 text-center border border-white/10">
+       <p class="text-lg font-bold text-emerald-400" id="active-count">0</p>
+       <p class="text-[10px] text-gray-400">Active Users</p>
+      </div>
+      <div class="bg-white/5 rounded-xl p-2 text-center border border-white/10">
+       <p class="text-lg font-bold text-red-400" id="inactive-count">0</p>
+       <p class="text-[10px] text-gray-400">Inactive Users</p>
+      </div>
+     </div>
+     </div>
+    </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      page_title: 'User Management',
+      create_button_text: 'Create User',
+      background_color: '#1a1a2e',
+      surface_color: '#ffffff1a',
+      text_color: '#ffffff',
+      primary_action_color: '#10b981',
+      secondary_action_color: '#f59e0b',
+      font_family: 'Plus Jakarta Sans',
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let allUsers = [];
+    let currentView = null; // 'active', 'inactive', or null
+
+    // Toast notification
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgColor = type === 'success' ? 'bg-emerald-500' : type === 'error' ? 'bg-red-500' : 'bg-amber-500';
+      toast.className = `toast ${bgColor} text-white px-4 py-3 rounded-xl shadow-lg mb-2 flex items-center gap-2`;
+      const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'alert-circle';
+      toast.innerHTML = `<i data-lucide="${icon}" class="w-5 h-5"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Custom confirm dialog
+    function showConfirmDialog(message, type = 'warning') {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        const messageEl = document.getElementById('confirm-message');
+        const iconEl = document.getElementById('confirm-icon');
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+        
+        console.log('showConfirmDialog called', { modal, messageEl, iconEl, okBtn, cancelBtn });
+        
+        if (!modal || !messageEl || !iconEl || !okBtn || !cancelBtn) {
+          console.error('Modal elements not found!');
+          // Fallback to browser confirm
+          resolve(confirm(message));
+          return;
+        }
+        
+        messageEl.textContent = message;
+        
+        // Style based on type
+        if (type === 'danger') {
+          iconEl.className = 'flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-red-500/20';
+          const icon = iconEl.querySelector('i');
+          if (icon) icon.className = 'w-6 h-6 text-red-400';
+          okBtn.className = 'py-2 px-4 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg transition-all duration-200';
+        } else if (type === 'success') {
+          iconEl.className = 'flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-emerald-500/20';
+          const icon = iconEl.querySelector('i');
+          if (icon) icon.className = 'w-6 h-6 text-emerald-400';
+          okBtn.className = 'py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-lg transition-all duration-200';
+        } else {
+          iconEl.className = 'flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-amber-500/20';
+          const icon = iconEl.querySelector('i');
+          if (icon) icon.className = 'w-6 h-6 text-amber-400';
+          okBtn.className = 'py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-lg transition-all duration-200';
+        }
+        
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+        
+        const handleOk = () => {
+          cleanup();
+          resolve(true);
+        };
+        
+        const handleCancel = () => {
+          cleanup();
+          resolve(false);
+        };
+        
+        const cleanup = () => {
+          modal.classList.add('hidden');
+          okBtn.removeEventListener('click', handleOk);
+          cancelBtn.removeEventListener('click', handleCancel);
+        };
+        
+        okBtn.addEventListener('click', handleOk);
+        cancelBtn.addEventListener('click', handleCancel);
+      });
+    }
+
+    // Render users list
+    function renderUsersList(viewType = 'active') {
+      const tbody = document.getElementById('users-list');
+      const noUsersMsg = document.getElementById('no-users-message');
+      const noUsersMsgText = noUsersMsg.querySelector('p');
+      const table = document.getElementById('users-table');
+      const filteredUsers = viewType === 'active' 
+        ? allUsers.filter(u => u.is_active === 1 || u.is_active === true || u.is_active === null || u.is_active === undefined)
+        : allUsers.filter(u => u.is_active === 0 || u.is_active === false);
+
+      // Update the no users message text based on view type
+      noUsersMsgText.textContent = viewType === 'active' ? 'No active users found' : 'No inactive users found';
+
+      if (filteredUsers.length === 0) {
+        tbody.innerHTML = '';
+        table.classList.add('hidden');
+        noUsersMsg.classList.remove('hidden');
+        return;
+      }
+
+      table.classList.remove('hidden');
+      noUsersMsg.classList.add('hidden');
+      
+      // Track existing rows
+      const existingRows = new Map([...tbody.children].map(el => [el.dataset.id, el]));
+      
+      filteredUsers.forEach(user => {
+        if (existingRows.has(user.__backendId)) {
+          // Update existing row - regenerate completely to ensure correct button type
+          const row = existingRows.get(user.__backendId);
+          row.innerHTML = `
+            <td class="py-2.5 px-3 text-sm text-white font-medium user-name">${user.name}</td>
+            <td class="py-2.5 px-3 text-sm text-gray-300 user-username">${user.user_name}</td>
+            <td class="py-2.5 px-3 text-sm text-gray-300 user-upn">${user.upn_id}</td>
+            <td class="py-2.5 px-3 text-sm text-emerald-400 user-location">
+              <span class="flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 flex-shrink-0"></i>
+                <span>${user.location}</span>
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <button 
+                class="${viewType === 'inactive' ? 'activate-btn' : 'deactivate-btn'} py-1 px-2.5 text-xs ${viewType === 'inactive' ? 'bg-emerald-500/20 hover:bg-emerald-500 text-emerald-400' : 'bg-red-500/20 hover:bg-red-500 text-red-400'} hover:text-white font-medium rounded-lg transition-all duration-200 inline-flex items-center gap-1 disabled:opacity-50 whitespace-nowrap"
+                data-name="${user.name}"
+                data-username="${user.user_name}"
+                data-upn="${user.upn_id}"
+                data-location="${user.location}"
+              >
+                <i data-lucide="${viewType === 'inactive' ? 'user-check' : 'user-minus'}" class="w-3.5 h-3.5"></i>
+                ${viewType === 'inactive' ? 'Activate' : 'Deactivate'}
+              </button>
+            </td>
+          `;
+          existingRows.delete(user.__backendId);
+        } else {
+          // Create new row
+          const row = document.createElement('tr');
+          row.dataset.id = user.__backendId;
+          row.className = 'border-b border-white/10 hover:bg-white/5 transition-all';
+          row.innerHTML = `
+            <td class="py-2.5 px-3 text-sm text-white font-medium user-name">${user.name}</td>
+            <td class="py-2.5 px-3 text-sm text-gray-300 user-username">${user.user_name}</td>
+            <td class="py-2.5 px-3 text-sm text-gray-300 user-upn">${user.upn_id}</td>
+            <td class="py-2.5 px-3 text-sm text-emerald-400 user-location">
+              <span class="flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 flex-shrink-0"></i>
+                <span>${user.location}</span>
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <button 
+                class="${viewType === 'inactive' ? 'activate-btn' : 'deactivate-btn'} py-1 px-2.5 text-xs ${viewType === 'inactive' ? 'bg-emerald-500/20 hover:bg-emerald-500 text-emerald-400' : 'bg-red-500/20 hover:bg-red-500 text-red-400'} hover:text-white font-medium rounded-lg transition-all duration-200 inline-flex items-center gap-1 disabled:opacity-50 whitespace-nowrap"
+                data-name="${user.name}"
+                data-username="${user.user_name}"
+                data-upn="${user.upn_id}"
+                data-location="${user.location}"
+              >
+                <i data-lucide="${viewType === 'inactive' ? 'user-check' : 'user-minus'}" class="w-3.5 h-3.5"></i>
+                ${viewType === 'inactive' ? 'Activate' : 'Deactivate'}
+              </button>
+            </td>
+          `;
+          tbody.appendChild(row);
+        }
+      });
+
+      // Remove deleted users
+      existingRows.forEach(el => el.remove());
+      
+      console.log('Rendering complete. Total rows in tbody:', tbody.children.length);
+      console.log('ViewType:', viewType);
+      
+      lucide.createIcons();
+
+      // Attach activate handlers
+      const activateBtns = tbody.querySelectorAll('.activate-btn');
+      console.log(`Found ${activateBtns.length} activate buttons`);
+      activateBtns.forEach((btn, index) => {
+        console.log(`Attaching handler to activate button ${index}`);
+        btn.onclick = async () => {
+          const name = btn.dataset.name;
+          const user_name = btn.dataset.username;
+          const upn_id = btn.dataset.upn;
+          const location = btn.dataset.location;
+          
+          const confirmed = await showConfirmDialog(`Are you sure you want to activate ${name} at ${location}?`, 'success');
+          if (!confirmed) {
+            return;
+          }
+          
+          btn.disabled = true;
+          btn.innerHTML = '<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> Activating...';
+          lucide.createIcons();
+          
+          try {
+            const response = await fetch(`/api/activate-user?name=${encodeURIComponent(name)}&user_name=${encodeURIComponent(user_name)}&upn_id=${encodeURIComponent(upn_id)}&location=${encodeURIComponent(location)}`, {
+              method: 'PUT'
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+              showToast(`User ${name} activated successfully`, 'success');
+              // Refresh the user list
+              await fetchUsersFromBackend();
+              if (currentView) {
+                renderUsersList(currentView);
+              }
+            } else {
+              showToast(data.message || 'Failed to activate user', 'error');
+              btn.disabled = false;
+              btn.innerHTML = '<i data-lucide="user-check" class="w-3 h-3"></i> Activate';
+              lucide.createIcons();
+            }
+          } catch (error) {
+            console.error('Error activating user:', error);
+            showToast('Failed to activate user', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="user-check" class="w-3 h-3"></i> Activate';
+            lucide.createIcons();
+          }
+        };
+      });
+
+      // Attach deactivate handlers
+      const deactivateBtns = tbody.querySelectorAll('.deactivate-btn');
+      console.log(`Found ${deactivateBtns.length} deactivate buttons`);
+      deactivateBtns.forEach((btn, index) => {
+        console.log(`Attaching handler to deactivate button ${index}, classes:`, btn.className);
+        
+        // Test if button is clickable
+        btn.addEventListener('click', function(e) {
+          console.log('BUTTON CLICKED - addEventListener version', e);
+        });
+        
+        btn.onclick = async (e) => {
+          console.log('Deactivate button clicked', e);
+          const name = btn.dataset.name;
+          const user_name = btn.dataset.username;
+          const upn_id = btn.dataset.upn;
+          const location = btn.dataset.location;
+          
+          console.log('Button data:', { name, user_name, upn_id, location });
+          console.log('Showing confirmation dialog...');
+          const confirmed = await showConfirmDialog(`Are you sure you want to deactivate ${name} at ${location}?`, 'danger');
+          console.log('Confirmation result:', confirmed);
+          if (!confirmed) {
+            return;
+          }
+          
+          btn.disabled = true;
+          btn.innerHTML = '<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> Deleting...';
+          lucide.createIcons();
+          
+          console.log('Making API call to deactivate user...');
+          try {
+            const response = await fetch(`/api/delete-user?name=${encodeURIComponent(name)}&user_name=${encodeURIComponent(user_name)}&upn_id=${encodeURIComponent(upn_id)}&location=${encodeURIComponent(location)}`, {
+              method: 'DELETE'
+            });
+            
+            console.log('API response status:', response.status);
+            const data = await response.json();
+            console.log('API response data:', data);
+            
+            if (response.ok && data.success) {
+              showToast(`User ${name} deactivated successfully`, 'success');
+              // Refresh the user list
+              await fetchUsersFromBackend();
+              if (currentView) {
+                renderUsersList(currentView);
+              }
+            } else {
+              showToast(data.message || 'Failed to deactivate user', 'error');
+              btn.disabled = false;
+              btn.innerHTML = '<i data-lucide="user-minus" class="w-3 h-3"></i> Deactivate';
+              lucide.createIcons();
+            }
+          } catch (error) {
+            console.error('Error deactivating user:', error);
+            showToast('Failed to deactivate user', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="user-minus" class="w-3 h-3"></i> Deactivate';
+            lucide.createIcons();
+          }
+        };
+      });
+    }
+
+    // Update stats
+    function updateStats() {
+      // Count unique users by name (each user counted once regardless of locations)
+      const activeUsers = allUsers.filter(u => u.is_active === 1 || u.is_active === true || u.is_active === null || u.is_active === undefined);
+      const inactiveUsers = allUsers.filter(u => u.is_active === 0 || u.is_active === false);
+      
+      const uniqueActiveUsers = new Set(activeUsers.map(u => u.name));
+      const uniqueInactiveUsers = new Set(inactiveUsers.map(u => u.name));
+      
+      document.getElementById('active-count').textContent = uniqueActiveUsers.size;
+      document.getElementById('inactive-count').textContent = uniqueInactiveUsers.size;
+    }
+
+    // Data handler
+    const dataHandler = {
+      onDataChanged(data) {
+        allUsers = data;
+        updateStats();
+        if (showingUsers) {
+          renderUsersList();
+        }
+      }
+    };
+
+    // Fetch users from backend API
+    async function fetchUsersFromBackend() {
+      try {
+        const response = await fetch('/api/users');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.users) {
+            // Add unique IDs for frontend tracking
+            allUsers = data.users.map((user, index) => ({
+              ...user,
+              __backendId: `${user.upn_id}-${user.location}-${index}`
+            }));
+            updateStats();
+            return true;
+          }
+        }
+        return false;
+      } catch (error) {
+        console.error('Error fetching users:', error);
+        showToast('Failed to fetch users from database', 'error');
+        return false;
+      }
+    }
+
+    // Search functionality
+    function filterUsersByName(searchTerm) {
+      const tbody = document.getElementById('users-list');
+      const rows = tbody.querySelectorAll('tr');
+      const normalizedSearch = searchTerm.toLowerCase().trim();
+      
+      let visibleCount = 0;
+      rows.forEach(row => {
+        const nameCell = row.querySelector('.user-name');
+        if (nameCell) {
+          const userName = nameCell.textContent.toLowerCase();
+          if (userName.includes(normalizedSearch)) {
+            row.style.display = '';
+            visibleCount++;
+          } else {
+            row.style.display = 'none';
+          }
+        }
+      });
+      
+      // Show/hide no results message
+      const table = document.getElementById('users-table');
+      const noUsersMsg = document.getElementById('no-users-message');
+      if (visibleCount === 0 && searchTerm.trim() !== '') {
+        table.classList.add('hidden');
+        noUsersMsg.classList.remove('hidden');
+        const noUsersMsgText = noUsersMsg.querySelector('p');
+        noUsersMsgText.textContent = `No users found matching "${searchTerm}"`;
+      } else if (visibleCount === 0) {
+        table.classList.add('hidden');
+        noUsersMsg.classList.remove('hidden');
+      } else {
+        table.classList.remove('hidden');
+        noUsersMsg.classList.add('hidden');
+      }
+    }
+
+    // Attach search input event listener
+    document.getElementById('user-search-input').addEventListener('input', (e) => {
+      filterUsersByName(e.target.value);
+    });
+
+    // Show active users list
+    document.getElementById('toggle-active-users-btn').addEventListener('click', async () => {
+      const container = document.getElementById('users-list-container');
+      const searchBarContainer = document.getElementById('search-bar-container');
+      const activeBtn = document.getElementById('toggle-active-users-btn');
+      const inactiveBtn = document.getElementById('toggle-inactive-users-btn');
+      const title = document.getElementById('view-users-title');
+      const searchInput = document.getElementById('user-search-input');
+      
+      // Show active users
+      activeBtn.disabled = true;
+      activeBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Loading...';
+      lucide.createIcons();
+      
+      const success = await fetchUsersFromBackend();
+      
+      activeBtn.disabled = false;
+      
+      if (success) {
+        currentView = 'active';
+        container.classList.remove('hidden');
+        searchBarContainer.classList.remove('hidden');
+        searchInput.value = ''; // Clear search on view change
+        activeBtn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i> Show Active Users';
+        inactiveBtn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i> Show Inactive Users';
+        title.textContent = 'View Active Users';
+        renderUsersList('active');
+      } else {
+        activeBtn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i> Show Active Users';
+      }
+      lucide.createIcons();
+    });
+
+    // Show inactive users list
+    document.getElementById('toggle-inactive-users-btn').addEventListener('click', async () => {
+      const container = document.getElementById('users-list-container');
+      const searchBarContainer = document.getElementById('search-bar-container');
+      const activeBtn = document.getElementById('toggle-active-users-btn');
+      const inactiveBtn = document.getElementById('toggle-inactive-users-btn');
+      const title = document.getElementById('view-users-title');
+      const searchInput = document.getElementById('user-search-input');
+      
+      // Show inactive users
+      inactiveBtn.disabled = true;
+      inactiveBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Loading...';
+      lucide.createIcons();
+      
+      const success = await fetchUsersFromBackend();
+      
+      inactiveBtn.disabled = false;
+      
+      if (success) {
+        currentView = 'inactive';
+        container.classList.remove('hidden');
+        searchBarContainer.classList.remove('hidden');
+        searchInput.value = ''; // Clear search on view change
+        inactiveBtn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i> Show Inactive Users';
+        activeBtn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i> Show Active Users';
+        title.textContent = 'View Inactive Users';
+        renderUsersList('inactive');
+      } else {
+        inactiveBtn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i> Show Inactive Users';
+      }
+      lucide.createIcons();
+    });
+
+    // Update selected locations count
+    document.querySelectorAll('input[name="locations"]').forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        const selectedCount = document.querySelectorAll('input[name="locations"]:checked').length;
+        document.getElementById('selected-count').textContent = `${selectedCount} location${selectedCount !== 1 ? 's' : ''} selected`;
+      });
+    });
+
+    // Create user form
+    document.getElementById('create-user-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const form = e.target;
+      const btn = document.getElementById('create-btn');
+      const name = form.name.value.trim();
+      const user_name = form.user_name.value.trim();
+      const upn_id = form.upn_id.value.trim();
+      const selectedLocations = Array.from(document.querySelectorAll('input[name="locations"]:checked'))
+        .map(cb => cb.value);
+
+      if (!name || !user_name || !upn_id || selectedLocations.length === 0) {
+        showToast('Please fill in all fields and select at least one location', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Creating...';
+      lucide.createIcons();
+
+      try {
+        // Call backend API to create user entries for all selected locations
+        const response = await fetch('/api/create-user', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name,
+            user_name,
+            upn_id,
+            locations: selectedLocations
+          })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          showToast(`User "${name}" created with ${selectedLocations.length} location${selectedLocations.length > 1 ? 's' : ''}!`, 'success');
+          
+          // Clear the form completely
+          form.reset();
+          
+          // Explicitly uncheck all location checkboxes
+          document.querySelectorAll('input[name="locations"]:checked').forEach(cb => {
+            cb.checked = false;
+          });
+          
+          // Reset the selected count display
+          document.getElementById('selected-count').textContent = '0 locations selected';
+          
+          // Clear individual input fields explicitly for good measure
+          document.getElementById('name').value = '';
+          document.getElementById('user_name').value = '';
+          document.getElementById('upn_id').value = '';
+          
+          // Refresh the user list if it's currently showing
+          if (currentView) {
+            await fetchUsersFromBackend();
+            renderUsersList(currentView);
+          }
+        } else {
+          // Handle error response - extract detail or message
+          const errorMessage = data.detail || data.message || 'Failed to create user. Please try again.';
+          showToast(errorMessage, 'error');
+        }
+      } catch (error) {
+        console.error('Error creating user:', error);
+        showToast('Failed to create user. Please check if the backend is running.', 'error');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5"></i><span id="create-btn-text">${config.create_button_text || defaultConfig.create_button_text}</span>`;
+      lucide.createIcons();
+    });
+
+    // Excel Upload Handlers
+    let selectedFile = null;
+
+    // File selection handler
+    document.getElementById('select-file-btn').addEventListener('click', () => {
+      document.getElementById('excel-file').click();
+    });
+
+    document.getElementById('excel-file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        // Validate file type
+        if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+          showToast('Please select a valid Excel file (.xlsx or .xls)', 'error');
+          e.target.value = '';
+          selectedFile = null;
+          document.getElementById('file-name').textContent = 'Choose Excel File';
+          document.getElementById('upload-excel-btn').disabled = true;
+          return;
+        }
+        
+        selectedFile = file;
+        document.getElementById('file-name').textContent = file.name;
+        document.getElementById('upload-excel-btn').disabled = false;
+      } else {
+        selectedFile = null;
+        document.getElementById('file-name').textContent = 'Choose Excel File';
+        document.getElementById('upload-excel-btn').disabled = true;
+      }
+    });
+
+    // Excel upload handler
+    document.getElementById('upload-excel-btn').addEventListener('click', async () => {
+      if (!selectedFile) {
+        showToast('Please select an Excel file first', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('upload-excel-btn');
+      const btnText = document.getElementById('upload-btn-text');
+      const originalText = btnText.textContent;
+      
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Uploading...';
+      lucide.createIcons();
+
+      try {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+
+        const response = await fetch('/api/upload-excel', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          let message = data.message;
+          if (data.rows_created > 0) {
+            showToast(message, 'success');
+          } else if (data.rows_skipped > 0) {
+            showToast('All users already exist. No new users created.', 'warning');
+          }
+          
+          // Clear file selection
+          document.getElementById('excel-file').value = '';
+          document.getElementById('file-name').textContent = 'Choose Excel File';
+          selectedFile = null;
+          
+          // Refresh the user list if it's currently showing
+          if (currentView) {
+            await fetchUsersFromBackend();
+            renderUsersList(currentView);
+          }
+        } else {
+          // Handle validation errors
+          if (data.detail && typeof data.detail === 'object') {
+            const detail = data.detail;
+            let errorMsg = detail.message || 'Upload failed';
+            
+            if (detail.required_columns && detail.found_columns) {
+              errorMsg += `\n\nRequired: ${detail.required_columns.join(', ')}`;
+              errorMsg += `\nFound: ${detail.found_columns.join(', ')}`;
+            }
+            
+            if (detail.issues) {
+              errorMsg += `\n\n${detail.issues.join('\n')}`;
+            }
+            
+            showToast(errorMsg, 'error');
+            
+            // Show detailed error in console for debugging
+            console.error('Validation error:', detail);
+          } else {
+            const errorMessage = data.detail || data.message || 'Failed to upload Excel file';
+            showToast(errorMessage, 'error');
+          }
+        }
+      } catch (error) {
+        console.error('Error uploading Excel file:', error);
+        showToast('Failed to upload file. Please check if the backend is running.', 'error');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="file-up" class="w-4 h-4"></i><span id="upload-btn-text">${originalText}</span>`;
+      lucide.createIcons();
+    });
+
+    // Element SDK config change handler
+    async function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+      
+      document.getElementById('page-title').textContent = config.page_title || defaultConfig.page_title;
+      document.getElementById('create-btn-text').textContent = config.create_button_text || defaultConfig.create_button_text;
+    }
+
+    // Initialize SDKs
+    async function init() {
+      // Initialize Data SDK (if available)
+      if (window.dataSdk) {
+        const dataResult = await window.dataSdk.init(dataHandler);
+        if (!dataResult.isOk) {
+          console.log('Data SDK not initialized - using backend API instead');
+        }
+      }
+
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.background_color || defaultConfig.background_color,
+                set: (value) => { cfg.background_color = value; window.elementSdk.setConfig({ background_color: value }); }
+              },
+              {
+                get: () => cfg.surface_color || defaultConfig.surface_color,
+                set: (value) => { cfg.surface_color = value; window.elementSdk.setConfig({ surface_color: value }); }
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (value) => { cfg.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
+              },
+              {
+                get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => { cfg.primary_action_color = value; window.elementSdk.setConfig({ primary_action_color: value }); }
+              },
+              {
+                get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => { cfg.secondary_action_color = value; window.elementSdk.setConfig({ secondary_action_color: value }); }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => cfg.font_family || defaultConfig.font_family,
+              set: (value) => { cfg.font_family = value; window.elementSdk.setConfig({ font_family: value }); }
+            },
+            fontSizeable: {
+              get: () => cfg.font_size || defaultConfig.font_size,
+              set: (value) => { cfg.font_size = value; window.elementSdk.setConfig({ font_size: value }); }
+            }
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['page_title', cfg.page_title || defaultConfig.page_title],
+            ['create_button_text', cfg.create_button_text || defaultConfig.create_button_text]
+          ])
+        });
+      }
+
+      lucide.createIcons();
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9db1e1ceb7c03f18',t:'MTc3MzMwODg5NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
